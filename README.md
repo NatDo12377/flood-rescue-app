@@ -1,2 +1,66 @@
-# flood-rescue-app
-Android flood rescue app (Kotlin + Jetpack Compose): victims send GPS location and water level, rescuers see points on Google Maps and call. Firebase Realtime Database.
+# Flood Rescue (FloodRescueV17)
+
+แอป Android สำหรับแจ้งขอความช่วยเหลือช่วงน้ำท่วม และช่วยทีมกู้ภัยจัดลำดับว่าควรไปช่วยจุดไหนก่อน
+งานกลุ่มวิชา CPE4231 ข้อ 17.1 (Kotlin + Jetpack Compose + Firebase Realtime Database)
+
+## แอปทำอะไรได้บ้าง
+
+แอปมี 2 โหมด สลับได้จากแถบด้านบน
+
+**🆘 ขอความช่วยเหลือ** (ผู้ประสบภัย)
+- กรอกที่อยู่ / จุดสังเกต และเบอร์โทรติดต่อ
+- กดปุ่มใช้ตำแหน่ง GPS ปัจจุบัน หรือพิมพ์ละติจูด/ลองจิจูดเอง แล้วเปิดดูบน Google Maps ได้
+- บอกระดับน้ำเป็นเซนติเมตร หรือกดเลือกจากส่วนของร่างกาย (ข้อเท้า, เข่า, เอว, หน้าอก, มิดศีรษะ, ถึงหลังคา)
+- เพิ่มรายชื่อคนในจุดนั้นได้หลายคน: ชื่อ, อายุ, เพศ, โรคประจำตัว, ติดเตียง, ช่วยเหลือตัวเองไม่ได้
+- ถ้าไม่มีสัญญาณ คำร้องจะเก็บไว้ในเครื่องก่อน แล้วส่งขึ้น Firebase เองเมื่อกลับมาออนไลน์
+
+**🚤 ทีมกู้ภัย**
+- เห็นทุกคำร้องแบบ real-time จากโทรศัพท์เครื่องอื่น
+- แอปจัดระดับความเร่งด่วนให้เอง: 🔴 วิกฤต, 🟠 เร่งด่วน, 🟡 เฝ้าระวัง, 🟢 ทั่วไป
+  โดยดูจากระดับน้ำ, ผู้ป่วยติดเตียง, คนที่ช่วยตัวเองไม่ได้, เด็กเล็ก/ผู้สูงอายุ และโรคประจำตัว
+  พร้อมแนะนำอุปกรณ์ที่ควรนำไป
+- กดโทรหาผู้แจ้ง, นำทางไปยังจุดนั้น หรือเปิดเส้นทางหลายจุดใน Google Maps เรียงตามความเร่งด่วน
+- เปลี่ยนสถานะเป็น รอการช่วยเหลือ → กำลังเข้าช่วยเหลือ → ช่วยเหลือสำเร็จแล้ว
+
+แผนที่ใช้การเปิดแอป/เว็บ Google Maps จึง**ไม่ต้องใช้ Maps API key**
+
+## วิธีเปิดและรันโปรเจกต์
+
+1. Clone repo นี้ใน Android Studio:
+   **File → New → Project from Version Control** → วาง URL ของ repo นี้ → **Clone** → **Trust Project**
+2. **ใส่ไฟล์ `app/google-services.json`** (ดูหัวข้อถัดไป) ถ้าไม่มีไฟล์นี้ Gradle Sync จะไม่ผ่าน
+3. กด **Sync Project with Gradle Files** แล้วกด **Run ▶**
+4. ตอนเปิดแอปครั้งแรก ให้กดอนุญาตตำแหน่ง (Location) เพื่อใช้ปุ่ม GPS
+
+ทดสอบให้เห็นภาพจริง: เปิดแอปบน 2 เครื่อง เครื่องหนึ่งใช้โหมดขอความช่วยเหลือ อีกเครื่องใช้โหมดทีมกู้ภัย
+
+## ⚠️ ไฟล์ `google-services.json`
+
+ไฟล์นี้คือกุญแจเชื่อม Firebase ของกลุ่ม **ไม่ได้อยู่ใน GitHub โดยตั้งใจ** และ `.gitignore` กันไว้แล้ว
+
+- ขอไฟล์จากเพื่อนในกลุ่มที่ดูแล Firebase (ส่งกันทางแชตส่วนตัว ห้ามโพสต์ในที่สาธารณะ)
+  หรือดาวน์โหลดเองจาก Firebase Console → Project settings → แอป Android `com.cpe4231.floodrescuev17`
+- วางไว้ที่ `app/google-services.json`
+- **ห้าม commit ไฟล์นี้เด็ดขาด** ถ้าเห็นไฟล์นี้ในหน้าต่าง Commit ให้เอาติ๊กออกแล้วบอกกลุ่ม
+
+ข้อมูลใน Realtime Database เก็บอยู่ใต้ `rescue_cases/`
+
+## วิธีส่งงานเข้า repo (สำหรับทุกคนในกลุ่ม)
+
+1. **Pull** ก่อนเริ่มงานทุกครั้ง
+2. สร้าง **branch ใหม่** สำหรับงานของเรา ห้ามแก้บน `main` ตรงๆ
+3. Commit → Push → เปิด **Pull Request** เข้า `main`
+4. ดูแท็บ **Files changed** ว่าไม่มีไฟล์ลับหรือไฟล์ขยะ แล้วค่อย **Squash and merge**
+
+ไฟล์ที่ห้ามขึ้น GitHub: `google-services.json`, `local.properties`, `*.jks` / `*.keystore`, `build/`, `.gradle/`, `*.apk` / `*.aab`
+
+## ข้อมูลทางเทคนิค
+
+| | |
+|---|---|
+| Package | `com.cpe4231.floodrescuev17` |
+| minSdk / targetSdk | 24 / 37 |
+| Gradle / AGP / Kotlin | 9.6.0 / 9.5.3 / 2.4.21 |
+| Compose BOM / Firebase BOM | 2026.02.01 / 35.2.0 |
+| Location | Google Play Services Location 21.4.0 |
+| Unit test | `TriageCalculatorTest` (กฎการจัดระดับความเร่งด่วน) |
